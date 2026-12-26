@@ -1,0 +1,7 @@
+// Shows "your turn" alerts and keeps the game playable offline.
+const C = 'segv-1';
+self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['/', '/manifest.webmanifest', '/icon-192.png'])).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return; const key = e.request.mode === 'navigate' ? '/' : e.request; e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(C).then(k => k.put(key, c)); } return r; }).catch(() => caches.match(key).then(r => r || Response.error()))); });
+self.addEventListener('push', e => e.waitUntil(fetch('/api/note').then(r => r.ok ? r.json() : null).catch(() => null).then(n => self.registration.showNotification(n && n.title || 'Skate or Segfault', { body: n && n.body || 'It is your turn.', icon: '/icon-192.png', tag: n && n.id || 'turn', data: n && n.id ? '/?m=' + n.id : '/' }))));
+self.addEventListener('notificationclick', e => { e.notification.close(); const url = e.notification.data || '/'; e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => l.length ? l[0].navigate(url).then(c => c && c.focus()) : self.clients.openWindow(url))); });

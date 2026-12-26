@@ -1,0 +1,19 @@
+name = "skate-or-segfault"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Your own address: uncomment, change the pattern, deploy again. The domain must already be on Cloudflare.
+# routes = [{ pattern = "skate.example.com", custom_domain = true }]
+
+[assets]
+directory = "../dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[durable_objects.bindings]]
+name = "CREW"
+class_name = "Crew"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Crew"]
