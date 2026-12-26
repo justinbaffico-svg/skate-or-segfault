@@ -109,7 +109,9 @@ function loop(now) {
   requestAnimationFrame(loop); const dt = Math.min(.25, (now - last) / 1000 || .016); last = now; ft += (dt * 1000 - ft) * .05; size(); pollInput(now); const h = new Float32Array(M.HEAPF32.buffer, hudP, 48); M._frame(paused ? 0 : dt); drawHud(h, now); mixAudio(h);
   if (running && h[11] && !overT) overT = now + (h[10] === 2 ? 900 : 1700); if (overT && now > overT) { overT = 0; if (running) { if (onOver) { const f = onOver; onOver = null; f(h); } else runOver(h); } } if (!h[11]) overT = 0;
 }
+// Direct links: /?play=free and /?play=run skip the menu. Match invites (?m=...) win. Browsers only allow fullscreen after a tap, so phones get it on the first one.
+function direct() { const q = new URLSearchParams(location.search), go = { free: 'bFree', run: 'bRun' }[q.get('play')]; if (!go || q.get('m')) return; $(go).onclick(); addEventListener('touchend', () => { if (running) goFull(); }, { once: true }); }
 createGame(M).then(() => {
   if (!M._init()) { $('s-load').firstElementChild.textContent = 'This browser has no WebGL2, which the game needs. Try a current Chrome, Safari, Edge or Firefox.'; return; }
-  cv.width = 0; size(); hudP = M._hud(); const mob = matchMedia('(pointer:coarse)').matches, weak = (navigator.hardwareConcurrency || 4) <= 4; if (mob) setDevice('touch'); M._set_start_tier(mob ? (weak ? 0 : 1) : weak ? 1 : 2, mob ? 2 : 3); if (cfg.q >= 0) M._set_quality(cfg.q); M._set_flash(cfg.flash); M._set_tut(store.get('tut', 0)); pal(0); named(); menu(); requestAnimationFrame(loop); Versus.boot(); window.GAME = M;
+  cv.width = 0; size(); hudP = M._hud(); const mob = matchMedia('(pointer:coarse)').matches, weak = (navigator.hardwareConcurrency || 4) <= 4; if (mob) setDevice('touch'); M._set_start_tier(mob ? (weak ? 0 : 1) : weak ? 1 : 2, mob ? 2 : 3); if (cfg.q >= 0) M._set_quality(cfg.q); M._set_flash(cfg.flash); M._set_tut(store.get('tut', 0)); pal(0); named(); menu(); requestAnimationFrame(loop); Versus.boot(); window.GAME = M; direct();
 });

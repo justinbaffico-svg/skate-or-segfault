@@ -4,6 +4,8 @@ Skateboarding plus demolition, written in C++ and compiled to WebAssembly. Your 
 
 **Play it: https://skate-or-segfault.justinbaffico.workers.dev**
 
+Straight into solo free skate, no login: https://skate-or-segfault.justinbaffico.workers.dev/?play=free (or `?play=run` for the two-minute run)
+
 ![Screenshots](docs/shots.png)
 
 ## Play
