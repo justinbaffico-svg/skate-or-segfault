@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2a1a57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SEGFAULT">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Skate or Segfault</title>
+<style>/*FONTS*/
+/*CSS*/</style>
+</head>
+<body class="touch" id="m">
+<canvas id="c" tabindex="-1" aria-label="Game view"></canvas>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div class="tl">
+      <div class="chip score"><b id="score">0</b></div>
+    </div>
+    <div class="chip time" id="time" hidden></div>
+    <button id="pauseBtn" class="chip" aria-label="Pause">II</button>
+  </div>
+  <div class="under">
+    <div id="note" role="status" hidden><b></b><span></span></div>
+    <ul id="tasks"></ul>
+    <div class="chip ping" id="ping" hidden><span id="pingWord">COLD</span><div class="bar"><i id="pingBar"></i></div><small id="pingLock"></small></div>
+    <div class="chip lugebar" id="race" hidden><b id="mph">0</b><span>mph</span><div class="line"><i id="foeDot"></i><i id="meDot"></i></div><span id="place">1st</span></div>
+    <div class="meta"><div class="chip gc" id="gc" title="Garbage Collector pressure"><span>GC</span><i></i><i></i><i></i><i></i><i></i></div><div class="chip leak" id="leak" hidden><i id="leakA">&#9650;</i><span id="leakD"></span></div></div>
+    <div class="bc" id="combo" hidden><div class="cNum"><b id="cPts">0</b><em id="cMul">x1</em></div><div id="cNames"></div></div>
+  </div>
+  <div id="pops" aria-live="polite"></div>
+  <div id="bal" hidden><i></i></div>
+  <div id="district"></div>
+  <pre id="stats" hidden></pre>
+</div>
+
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button class="t m1" id="mMain"><b>OLLIE</b><small>hold, let go</small></button>
+  <button class="t m2" id="mGrind"><b>GRIND</b><small>+ manual</small></button>
+  <button class="t m3" id="mBomb"><b>BOMB</b><span class="fuse" id="fuse"><i></i><i></i><i></i><i></i><i></i></span></button>
+  <button class="t m4" id="mSlide"><b>SLIDE</b></button>
+  <button class="t m5" id="mSlow"><b>SLOW</b><span class="bar"><i id="ocBar"></i></span></button>
+  <button class="t m6" id="tPlant" hidden><b>PLANT</b></button>
+</div>
+
+<main id="ui">
+  <section id="s-load"><p class="mono">Mixing ink&hellip;</p></section>
+  <section id="s-title" hidden>
+    <h1 aria-label="Skate or Segfault"><span data-t="SKATE">SKATE</span><small>or</small><span data-t="SEGFAULT">SEGFAULT</span></h1>
+    <nav>
+      <button class="big" id="bFree"><b>Free skate</b><span>Endless city. Break all of it.</span></button>
+      <button class="big" id="bRun"><b>Two-minute run</b><span>Score attack. Tasks and leaks add time.</span></button>
+      <button class="big" id="bLuge"><b>Downhill luge</b><span>Feet first down a mountain. Beat the other thread to the bottom.</span></button>
+      <button class="big" id="bVs"><b>Game of SEGV</b><span>Take turns with a friend. Hide it, hunt it, blow it up.</span></button>
+      <div class="row"><button id="bWhat">What's a segfault?</button><button id="bSkater">New skater</button><button id="bSet">Settings</button></div>
+    </nav>
+    <p class="who mono"><b id="who"></b> <span id="whoSeed"></span></p>
+    <p class="best mono" id="best"></p>
+    <p class="best mono" id="tip"></p>
+  </section>
+  <section id="s-intro" hidden aria-label="The jokes, explained">
+    <div id="iArt"></div>
+    <div id="iText"></div>
+    <div id="iNav"><button id="iSkip">Skip</button><p id="iDots" class="mono"></p><button id="iNext" class="go">Next</button></div>
+  </section>
+  <section id="s-pause" class="sheet" hidden>
+    <h2>Paused</h2>
+    <div class="row"><button class="go" id="pResume">Resume</button><button id="pRestart">Restart</button><button id="pSet">Settings</button><button id="pQuit">Quit</button></div>
+    <div id="keys" class="mono"></div>
+  </section>
+  <section id="s-set" class="sheet" hidden>
+    <h2>Settings</h2>
+    <div class="opt" id="oT2"><span>Tilt to steer the luge</span></div>
+    <div class="opt" id="oP2"><span>Push by itself</span></div>
+    <div class="opt" id="oN"><span>Explain the jokes</span></div>
+    <div class="opt" id="oR"><span>Frame rate</span></div>
+    <div class="opt" id="oQ"><span>Graphics</span></div>
+    <div class="opt" id="oM"><span>Music</span></div>
+    <div class="opt" id="oS"><span>Effects</span></div>
+    <div class="opt" id="oF"><span>Flashes and glitches</span></div>
+    <div class="opt" id="oD"><span>Engine stats</span></div>
+    <div class="row"><button class="go" id="setBack">Done</button></div>
+  </section>
+  <section id="s-over" class="sheet" hidden>
+    <h2 id="oT"></h2><p id="oP"></p><dl id="oL"></dl>
+    <div class="row"><button class="go" id="oAgain">Again</button><button id="oQuit">Menu</button></div>
+  </section>
+  <section id="s-vs" class="sheet wide" hidden></section>
+</main>
+<script>/*GAME*/</script>
+<script>/*APP*/</script>
+</body>
+</html>

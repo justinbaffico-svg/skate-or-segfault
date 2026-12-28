@@ -55,6 +55,8 @@ static void fxVoxel(v3 p, v3 from, float r, Ink c, bool collapse, int stride);
 static void onFreed(int cells, v3 at, bool collapse);
 static void queueBlast(v3 p, float r, float delay, int flags);
 static void fxProp(const Prop& p, v3 pos, v3 from);
+struct Surf; static bool gHill = false;          // luge.h: on the mountain, height comes from the road instead of the city
+static float hillHeight(float x, float z); static Surf hillSurf(v3 p);
 
 static inline int ci(float v) { return (int)floorf(v * (1.f / CS)); }
 static inline Chunk* chunkAt(int cx, int cz) { Chunk* c = gMap[cx & 31][cz & 31]; return c && c->cx == cx && c->cz == cz ? c : nullptr; }
@@ -104,6 +106,7 @@ static bool featEval(const Feature& f, float x, float z, Surf& o) {
 
 // Highest thing you could stand on at (x,z) that is not above p.y + step (voxels), or the raw height for features.
 static Surf surfaceAt(v3 p, float step = 0.45f) {
+    if (gHill) return hillSurf(p);
     Surf s = {0, V(0, 1, 0), SK_GROUND, false, V(0, 0, 0)};
     Chunk* c = chunkOf(p.x, p.z); if (!c) return s;
     float lx = p.x - c->cx * CS, lz = p.z - c->cz * CS; Surf t;
@@ -129,7 +132,7 @@ static Surf surfaceAt(v3 p, float step = 0.45f) {
     return s;
 }
 static inline float roughHeight(float x, float z) {      // cached field, for the thousands of things that are not you
-    Chunk* c = chunkOf(x, z); if (!c) return 0;
+    Chunk* c = chunkOf(x, z); if (!c) return gHill ? hillHeight(x, z) : 0;
     return c->hf[((int)(x - c->cx * CS) & 63) + ((int)(z - c->cz * CS) & 63) * CS] * (1.f / 256);
 }
 

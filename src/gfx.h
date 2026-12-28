@@ -117,13 +117,15 @@ static int U(u32 p, const char* n) {             // uniform lookup, memoised on 
     if (!tab[h].n) tab[h] = {p, n, glGetUniformLocation(p, n)}; return tab[h].loc;
 }
 
-static void uploadChunk(Chunk& c) {
-    if (!c.vao) {
-        glGenVertexArrays(1, &c.vao); glGenBuffers(1, &c.vbo); glBindVertexArray(c.vao); glBindBuffer(GL_ARRAY_BUFFER, c.vbo); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, G.quadIbo);
+struct Strip { u32 vao, vbo; int nQuads, k; v3 o; float born; bool used; }; static Strip gStrip[14];      // luge.h: 40 m of mountain road each
+static void uploadMesh(u32& vao, u32& vbo, int n) {
+    if (!vao) {
+        glGenVertexArrays(1, &vao); glGenBuffers(1, &vbo); glBindVertexArray(vao); glBindBuffer(GL_ARRAY_BUFFER, vbo); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, G.quadIbo);
         glEnableVertexAttribArray(0); glVertexAttribPointer(0, 4, GL_SHORT, 0, 16, (void*)0); glEnableVertexAttribArray(1); glVertexAttribPointer(1, 4, GL_BYTE, 1, 16, (void*)8); glEnableVertexAttribArray(2); glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, 1, 16, (void*)12); glBindVertexArray(0);
     }
-    glBindBuffer(GL_ARRAY_BUFFER, c.vbo); glBufferData(GL_ARRAY_BUFFER, c.nQuads * 64, sV, GL_STATIC_DRAW);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo); glBufferData(GL_ARRAY_BUFFER, n * 64, sV, GL_STATIC_DRAW);
 }
+static void uploadChunk(Chunk& c) { uploadMesh(c.vao, c.vbo, c.nQuads); }
 
 struct MV { v3 p, n; };
 static MV sMv[2000]; static u16 sMi[9000]; static int sMvN, sMiN;
@@ -207,9 +209,19 @@ static const v3 PALS[5][4] = {   // key, A, B, paper - one print run per distric
     {{.14f, .09f, .30f}, {.79f, .67f, 1.f}, {1.f, .62f, .20f}, {.96f, .94f, .90f}}};
 static const v3 SUN = {.447f, .67f, .592f};      // roughly normalised below
 
+#ifdef MOBILE
+static float gLens = 0;                          // how far up the screen the view is shifted, in half-heights
+#endif
 static void gfxFrame(v3 cam, v3 tgt, v3 up, v3 focus, int district, float dpr) {
-    v3 sun = norm(SUN); float nearp = .15f, farp = 900, fogFar = gRadius * CS * .98f;
-    G.cam = cam; G.camF = norm(tgt - cam); mat4 V_ = lookAt(cam, tgt, up); float fv = G.aspect < 1 ? G.fov * 1.18f : G.fov; G.vp = mul(perspective(fv, G.aspect, nearp, farp), V_);
+    v3 sun = norm(SUN); float nearp = .15f, farp = 900, fogFar = gHill ? 340 : gRadius * CS * .98f;
+    G.cam = cam; G.camF = norm(tgt - cam); mat4 V_ = lookAt(cam, tgt, up); float fv = G.aspect < 1 ? G.fov * 1.18f : G.fov;
+#ifdef MOBILE                                    // held upright: keep a usable width of street, and slide the picture up so thumbs do not cover the skater
+    if (G.aspect < 1) fv = 2 * atanf(fmaxf(tanf(G.fov * .59f), .41f / G.aspect * G.fov / 1.02f));
+#endif
+    G.vp = mul(perspective(fv, G.aspect, nearp, farp), V_);
+#ifdef MOBILE
+    for (int i = 0; i < 4; i++) G.vp.m[i * 4 + 1] += gLens * G.vp.m[i * 4 + 3];
+#endif
     for (int i = 0; i < 4; i++) G.pal[i] = G.pal[3].x == 0 && i < 3 ? PALS[district][i] : dampv(G.pal[i].x == 0 ? PALS[district][i] : G.pal[i], PALS[district][i], 2.2f, gRealDt);
     for (int m = 0; m < IM_N; m++) if (sInstN[m]) { glBindBuffer(GL_ARRAY_BUFFER, sMIbo[m]); glBufferData(GL_ARRAY_BUFFER, IM_CAP[m] * sizeof(Inst), nullptr, GL_DYNAMIC_DRAW); glBufferSubData(GL_ARRAY_BUFFER, 0, sInstN[m] * sizeof(Inst), sInst[m]); }
     static Chunk* list[MAXC]; int n = cullChunks(list); G.drawn = n; G.tris = 0;
@@ -220,6 +232,7 @@ static void gfxFrame(v3 cam, v3 tgt, v3 up, v3 focus, int district, float dpr) {
         glBindFramebuffer(GL_FRAMEBUFFER, G.sfbo); glViewport(0, 0, G.smap, G.smap); glClear(GL_DEPTH_BUFFER_BIT); glEnable(GL_POLYGON_OFFSET_FILL); glPolygonOffset(1.5f, 2);
         glUseProgram(G.pChunkS); glUniformMatrix4fv(U(G.pChunkS, "u_vp"), 1, 0, G.svp.m);
         for (auto& k : gChunks) if (k.used && k.nQuads && fabsf(k.cx * CS + 32 - c.x) < ext + 62 && fabsf(k.cz * CS + 32 - c.z) < ext + 62) { v3 o = k.org(); glUniform3f(U(G.pChunkS, "u_o"), o.x, o.y, o.z); glBindVertexArray(k.vao); glDrawElements(GL_TRIANGLES, k.nQuads * 6, GL_UNSIGNED_INT, 0); }
+        if (gHill) for (auto& k : gStrip) if (k.used && len(flat(k.o - c)) < ext + 60) { glUniform3f(U(G.pChunkS, "u_o"), k.o.x, k.o.y, k.o.z); glBindVertexArray(k.vao); glDrawElements(GL_TRIANGLES, k.nQuads * 6, GL_UNSIGNED_INT, 0); }
         glUseProgram(G.pInstS); glUniformMatrix4fv(U(G.pInstS, "u_vp"), 1, 0, G.svp.m); for (int m = 0; m < IM_N; m++) if (sShadowN[m]) { glBindVertexArray(sMVao[m]); glDrawElementsInstanced(GL_TRIANGLES, sMIdx[m], GL_UNSIGNED_SHORT, 0, sShadowN[m]); }
         glDisable(GL_POLYGON_OFFSET_FILL);
     }
@@ -228,11 +241,16 @@ static void gfxFrame(v3 cam, v3 tgt, v3 up, v3 focus, int district, float dpr) {
     static int uo, uf; for (int pass = 0; pass < 2; pass++) {
         u32 p = pass ? G.pInst : G.pChunk; glUseProgram(p); glUniformMatrix4fv(U(p, "u_vp"), 1, 0, G.vp.m); glUniformMatrix4fv(U(p, "u_svp"), 1, 0, G.svp.m); glUniform3f(U(p, "u_cam"), cam.x, cam.y, cam.z); glUniform3f(U(p, "u_sun"), sun.x, sun.y, sun.z);
         glUniform1f(U(p, "u_far"), fogFar); glUniform1f(U(p, "u_time"), gTime); glUniform1i(U(p, "u_sm"), 0); glUniform1f(U(p, "u_smr"), G.smap);
-        if (!pass) { uo = U(p, "u_o"); uf = U(p, "u_fade"); for (int i = 0; i < n; i++) { Chunk& c = *list[i]; v3 o = c.org(); glUniform3f(uo, o.x, o.y, o.z); glUniform1f(uf, sat((gTime - c.born) * 1.6f + .05f)); glBindVertexArray(c.vao); glDrawElements(GL_TRIANGLES, c.nQuads * 6, GL_UNSIGNED_INT, 0); G.tris += c.nQuads * 2; } }
+        if (!pass) { uo = U(p, "u_o"); uf = U(p, "u_fade"); for (int i = 0; i < n; i++) { Chunk& c = *list[i]; v3 o = c.org(); glUniform3f(uo, o.x, o.y, o.z); glUniform1f(uf, sat((gTime - c.born) * 1.6f + .05f)); glBindVertexArray(c.vao); glDrawElements(GL_TRIANGLES, c.nQuads * 6, GL_UNSIGNED_INT, 0); G.tris += c.nQuads * 2; }
+            if (gHill) for (auto& k : gStrip) if (k.used) { glUniform3f(uo, k.o.x, k.o.y, k.o.z); glUniform1f(uf, 1); glBindVertexArray(k.vao); glDrawElements(GL_TRIANGLES, k.nQuads * 6, GL_UNSIGNED_INT, 0); G.tris += k.nQuads * 2; G.drawn++; } }
         else for (int m = 0; m < IM_N; m++) if (sInstN[m]) { glBindVertexArray(sMVao[m]); glDrawElementsInstanced(GL_TRIANGLES, sMIdx[m], GL_UNSIGNED_SHORT, 0, sInstN[m]); G.tris += sMIdx[m] / 3 * sInstN[m]; }
     }
     float th = tanf(fv * .5f); v3 r = norm(cross(G.camF, up)), u = cross(r, G.camF), sd = norm(V(sun.x, .30f, sun.z));
-    glUseProgram(G.pSky); glUniform3f(U(G.pSky, "u_f"), G.camF.x, G.camF.y, G.camF.z); glUniform3f(U(G.pSky, "u_r"), r.x * th * G.aspect, r.y * th * G.aspect, r.z * th * G.aspect); glUniform3f(U(G.pSky, "u_u"), u.x * th, u.y * th, u.z * th); glUniform3f(U(G.pSky, "u_sund"), sd.x, sd.y, sd.z); glUniform1f(U(G.pSky, "u_time"), gTime);
+    glUseProgram(G.pSky); glUniform3f(U(G.pSky, "u_f"), G.camF.x, G.camF.y, G.camF.z);
+#ifdef MOBILE
+    { v3 f = G.camF - u * (th * gLens); glUniform3f(U(G.pSky, "u_f"), f.x, f.y, f.z); }
+#endif
+    glUniform3f(U(G.pSky, "u_r"), r.x * th * G.aspect, r.y * th * G.aspect, r.z * th * G.aspect); glUniform3f(U(G.pSky, "u_u"), u.x * th, u.y * th, u.z * th); glUniform3f(U(G.pSky, "u_sund"), sd.x, sd.y, sd.z); glUniform1f(U(G.pSky, "u_time"), gTime);
     glDepthMask(0); glBindVertexArray(G.emptyVao); glDrawArrays(GL_TRIANGLES, 0, 3); glDepthMask(1);
     glBindFramebuffer(GL_FRAMEBUFFER, 0); glViewport(0, 0, G.cw, G.ch); glDisable(GL_DEPTH_TEST); u32 p = G.pPost; glUseProgram(p);
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, G.col); glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, G.dep); glUniform1i(U(p, "u_s"), 0); glUniform1i(U(p, "u_d"), 1);

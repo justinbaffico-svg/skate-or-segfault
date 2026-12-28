@@ -216,10 +216,11 @@ static void posePlayer(float dt) {
     }
     P.landT += dt;
 }
+static void drawSled(const Frame& B, const Look& l);   // luge.h
 static void drawPlayer() {
     if (P.inv > 0 && P.st != S_BAIL && fmodf(P.inv, .16f) < .06f) return;
     sMatOver = MAT_CHAR; if (P.st == S_BAIL) { Rig g; memcpy(g.j, P.rag, sizeof g.j); v3 ax = norm(g.j[J_CHEST] - g.j[J_HIP]), a = normOr(g.j[J_REL] - g.j[J_LEL], V(1, 0, 0)); g.up = ax; g.side = normOr(cross(a, ax), V(0, 0, 1)); g.face = g.side; drawPerson(g, P.look, true); } else drawPerson(P.rig, P.look, true);
-    drawBoard(P.board, P.look); sMatOver = 0;
+    if (gHill) drawSled(P.board, P.look); else drawBoard(P.board, P.look); sMatOver = 0;
 }
 static void updateSkater(float dt) {
     P.t += dt; P.tr += dt; P.inv -= dt; P.grindCd -= dt; P.grindBuf -= dt; P.flipBuf -= dt; P.bombCd -= dt; P.bombs = fminf(5, P.bombs + dt * .34f);
