@@ -50,32 +50,29 @@
   goFull = () => { const e = document.documentElement; if (location.protocol !== 'file:' && coarse && e.requestFullscreen && !document.fullscreenElement) e.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); };     // no forced landscape: it plays both ways
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); running = false; const s = $('s-vs'), b = el('button', 'go', 'Reload'); b.onclick = () => location.reload(); s.textContent = ''; s.append(el('h2', '', 'Your phone took its memory back'), el('p', '', 'It needed the graphics memory for something else and closed the picture. Reload to skate again.'), b); show('s-vs'); });
 
-  /* ---- joke notes: one sentence, once each, the first time a joke turns up */
-  const note = $('note'), told = new Set(store.get('told', [])); let queue = [], noteLeft = 0, rest = 0, hudWas = 0;
-  function explain(s) { if (!cfg.notes) return; const i = NOTES.findIndex(n => n[0].test(s)); if (i < 0 || told.has(i) || queue.includes(i)) return; if (i < 14) queue.unshift(i); else queue.push(i); queue.length = Math.min(queue.length, 3); }
-  function runNotes(ms) {
-    if (noteLeft > 0) { noteLeft -= ms; if (noteLeft <= 0) { note.hidden = true; rest = 2500; } return; } if (rest > 0) { rest -= ms; return; }
-    if (!queue.length) return; const i = queue.shift(), [, t, p] = NOTES[i]; told.add(i); store.set('told', [...told]); note.children[0].textContent = t; note.children[1].textContent = p; note.hidden = false; noteLeft = 2600 + p.length * 55;
-  }
-  note.addEventListener('pointerdown', e => { e.stopPropagation(); noteLeft = 1; });
+  /* ---- joke notes: collected while you skate, shown on the pause and finish screens so nothing to read covers the road */
+  let met = [];
+  function explain(s) { if (!cfg.notes) return; const i = NOTES.findIndex(n => n[0].test(s)); if (i >= 0) met = [i, ...met.filter(x => x !== i)].slice(0, 4); }
+  function listMet() { for (const box of document.querySelectorAll('.met')) { box.textContent = ''; if (!cfg.notes || !met.length) continue; box.append(el('h3', '', 'Jokes from this run')); for (const i of met) { const p = el('p'); p.append(el('b', '', NOTES[i][1]), ' ' + NOTES[i][2]); box.append(p); } } }
+  const baseShow = show; show = id => { if (id === 's-pause' || id === 's-over') listMet(); baseShow(id); };
   const basePop = M.pop; M.pop = (s, k) => { basePop(s, k); if (running && !paused) explain(s); };
 
   let label = '', slide = '', place = ''; const main = $('mMain').children, slideB = $('mSlide').firstElementChild;
   const baseHud = drawHud; drawHud = (h, now) => {
-    baseHud(h, now); st = h[31]; const ms = Math.min(100, now - hudWas); hudWas = now; if (!running || paused) return;
+    baseHud(h, now); st = h[31]; if (!running || paused) return;
     const a = st === AIR, s = a ? (sy < -.35 ? 'BACK FLIP' : 'FRONT FLIP') : 'SLIDE'; if (label !== (label = h[10] === 5 ? (a ? 'ROLL' : 'HOP') : a ? 'TRICK' : 'OLLIE')) { main[0].textContent = label; main[1].textContent = a ? (h[10] === 5 ? 'tap, or hold' : 'flip or grab') : 'hold, let go'; $('mMain').classList.toggle('air', a); } if (slide !== s) slideB.textContent = slide = s;
-    const d = $('district').textContent; if (d !== place) { place = d; explain(d); } runNotes(ms);
+    const d = $('district').dataset.name; if (d && d !== place) { place = d; explain(d); }
   };
 
   /* ---- menus */
-  const basePlay = play; play = (...a) => { touched = grindHeld = false; act = ''; flips = tBtn = 0; queue = []; noteLeft = rest = 0; note.hidden = true; basePlay(...a); wake(); const l = a[0] === MODE.LUGE, g = $('mGrind').children; $('mSlide').hidden = l; $('hud').classList.toggle('luge', l); $('mGrind').classList.toggle('drift', l); g[0].textContent = l ? 'DRIFT' : 'GRIND'; g[1].textContent = l ? 'then boost' : '+ manual'; tiltOn(l && cfg.tilt); };
+  const basePlay = play; play = (...a) => { touched = grindHeld = false; act = ''; flips = tBtn = 0; met = []; place = ''; delete $('district').dataset.name; basePlay(...a); wake(); const l = a[0] === MODE.LUGE, g = $('mGrind').children; $('mSlide').hidden = l; $('mGrind').classList.toggle('drift', l); g[0].textContent = l ? 'DRIFT' : 'GRIND'; g[1].textContent = l ? 'then boost' : '+ manual'; tiltOn(l && cfg.tilt); };
   const baseMenu = menu; menu = () => { baseMenu(); sleep(); };
   const baseKeys = drawKeys; drawKeys = () => {
     if (device === 'pad') return baseKeys(); const k = $('keys'); k.textContent = '';
     for (const [a, t] of luge() ? [['Left thumb', 'Lean. Pull back to brake'], ['HOP', 'Hold, then let go'], ['ROLL', 'In the air. Tap to barrel roll, hold for a starfish'], ['DRIFT', 'Hold and lean, let go for a boost'], ['BOMB', 'Clear the road ahead'], ['SLOW', 'Hold for slow-mo']] : [['Left thumb', 'Steer. Pull back to brake'], ['OLLIE', 'Hold, then let go to jump'], ['TRICK', 'In the air. Tap to flip, swipe to pick the flip, hold to grab'], ['GRIND', 'Hold near a rail or wall. Hold as you land for a manual'], ['BOMB', 'Throw. In the air: blast jump'], ['SLIDE', 'Hold and turn, let go for a boost. In the air: frontflip, or backflip with the stick pulled back'], ['SLOW', 'Hold for slow-mo'], ['Right thumb', 'Drag on the picture to look around']]) k.append(el('kbd', '', a), el('span', '', t));
   };
   const baseOptions = options; options = () => {
-    baseOptions(); const mk = (id, key, opts) => { const o = $(id); o.querySelectorAll('button').forEach(b => b.remove()); for (const [n, v] of opts) { const b = el('button', cfg[key] === v ? 'on' : '', n); b.setAttribute('aria-pressed', cfg[key] === v); b.onclick = () => { cfg[key] = v; saveCfg(); if (key === 'tilt') tiltOn(v && luge()), v && askTilt(); if (key === 'notes' && v) { told.clear(); store.set('told', []); } options(); }; o.append(b); } };
+    baseOptions(); const mk = (id, key, opts) => { const o = $(id); o.querySelectorAll('button').forEach(b => b.remove()); for (const [n, v] of opts) { const b = el('button', cfg[key] === v ? 'on' : '', n); b.setAttribute('aria-pressed', cfg[key] === v); b.onclick = () => { cfg[key] = v; saveCfg(); if (key === 'tilt') tiltOn(v && luge()), v && askTilt(); options(); }; o.append(b); } };
     mk('oT2', 'tilt', [['Off', 0], ['On', 1]]); mk('oP2', 'push', [['Off', 0], ['On', 1]]); mk('oN', 'notes', [['Off', 0], ['On', 1]]); mk('oR', 'fps', [['60', 60], ['30, saves battery', 30]]); applyQuality();
   };
 

@@ -7,12 +7,9 @@
 #m .under{position:absolute;left:var(--l);right:var(--r);top:calc(var(--t) + 54px);display:grid;gap:8px;justify-items:center}
 #m #tasks{justify-items:center;max-width:100%}#m #tasks li{max-width:100%;font-size:13px;box-shadow:2px 2px 0 var(--k)}#m #tasks li:nth-child(n+2){display:none}
 #m .bc{position:static;transform:none;width:auto;max-width:92vw;text-align:center}#m .cNum{justify-content:center;font-size:28px;margin:0 0 4px}#m #cNames{font-size:11px;display:-webkit-inline-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#m #pops{top:27%}#m #bal{top:53%}#m #bal.v{top:44%}
+#m #pops{top:calc(var(--t) + 190px)}#m #district{top:calc(var(--t) + 158px)}#m .luge #district,#m .luge #pops{top:calc(var(--t) + 150px)}#m #bal{top:53%}#m #bal.v{top:44%}
 #m #stats{right:auto;left:var(--l);bottom:auto;top:calc(var(--t) + 54px);font-size:10px;z-index:2}
-#note{position:fixed;left:var(--l);right:var(--r);bottom:calc(var(--bt) + 250px);max-width:440px;margin:auto;pointer-events:auto;background:var(--a);color:var(--k);padding:9px 12px 10px;box-shadow:3px 3px 0 var(--k);animation:slip .22s ease-out}
-#note b{display:block;font:400 16px/1.2 var(--disp)}#note span{font-size:13px;line-height:1.4}
-@media (orientation:portrait) and (max-height:759px){#note{position:static;width:100%;margin:0 auto}#note:not([hidden])~#tasks,#note:not([hidden])~.meta{display:none}}      /* short screens: take the task strip's place, clear of the skater */
-@keyframes slip{from{opacity:0;transform:translateY(12px)}}
+.met{display:grid;gap:7px;font-size:13px}.met:empty{display:none}.met p{border-left:4px solid var(--a);padding-left:9px}
 
 /* thumbs */
 #m #stick{width:124px;height:124px;left:calc(var(--l) + 2px);bottom:calc(var(--bt) + 4px)}
@@ -28,8 +25,8 @@
 
 #m .m2.drift{--w:96px;--x:124px;--y:8px;background:var(--b);font-size:16px}
 #m .m2.drift.on{background:var(--k)}
-#m #pops .k1{font-size:min(6.4vw,38px);white-space:nowrap}#m .luge #district{top:20%}
-#m .luge #note{position:static;width:100%;margin:0 auto}#m .luge .lugebar{order:-1}#m .luge .meta{display:none}
+#m #pops .k1{white-space:nowrap}
+#m .luge .lugebar{order:-1}#m .luge .meta{display:none}
 #m .lugebar{font-size:12px}#m .lugebar .line{width:min(34vw,150px)}
 #m .duel{display:grid;gap:12px;width:100%;justify-items:center;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;padding:0!important;text-align:left}
 
@@ -62,11 +59,11 @@
 /* held sideways */
 @media (orientation:landscape){
   #m .under{right:auto;width:36vw;justify-items:start}#m #tasks{justify-items:start}#m .bc{text-align:left;max-width:36vw}#m .cNum{justify-content:flex-start}
-  #m #note{left:calc(var(--l) + 140px);right:calc(var(--r) + 220px);bottom:var(--bt)}#m #bal{top:66%}#m .m6{--x:178px}
+  #m .lugebar .line{width:76px}#m #pops{top:calc(var(--t) + 74px)}#m #district,#m .luge #pops,#m .luge #district{top:calc(var(--t) + 42px)}#m #bal{top:66%}#m .m6{--x:178px}
   #m nav{grid-template-columns:repeat(4,1fr);width:min(760px,100%);max-width:none}#m nav .row{grid-column:1/-1}#m #bWhat{flex-basis:auto}#m h1{font-size:min(9vw,19vh)}
   #s-intro{grid-template-rows:minmax(0,1fr) auto;grid-template-columns:42% 1fr}#iArt{grid-row:1/3;padding-bottom:var(--bt)}#iText{border-top:0;border-left:3px solid var(--k);padding:calc(var(--t) + 4px) var(--r) 10px 20px;font-size:14px}#iText h2{font-size:24px}#iNav{border-left:3px solid var(--k);padding-left:20px}
   .race{--go:min(42vw - 28px,400px)}.wall,.ramp svg{width:min(34vw,280px)}
 }
-@media (prefers-reduced-motion:reduce){.wall.boom i,.ramp.boom .b,.ramp.boom .x{animation-duration:.01s}.race i{animation:none}.race.slow i{transform:translateX(calc((var(--go) - 30px)*.38))}.race.fast i{transform:translateX(calc(var(--go) - 30px))}#note{animation:none}}
+@media (prefers-reduced-motion:reduce){.wall.boom i,.ramp.boom .b,.ramp.boom .x{animation-duration:.01s}.race i{animation:none}.race.slow i{transform:translateX(calc((var(--go) - 30px)*.38))}.race.fast i{transform:translateX(calc(var(--go) - 30px))}}
 @media (orientation:portrait) and (max-height:700px){#m .big span{display:none}#m .big{padding-block:7px}#m nav{gap:8px}}
 #m:has(#s-over:not([hidden])) #touch{display:none}

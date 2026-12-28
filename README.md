@@ -55,7 +55,7 @@ A new 3.2 km mountain road every run, a rival thread to beat, and traffic both w
 | Bomb, slow-mo | R2, L2 | F, Shift | BOMB, SLOW |
 
 - Go **under** a truck, between its wheels: UNDERFLOW. Close passes and jumps also build the combo, and x3 still detonates.
-- The painted arrows are `inline`: a speed boost. Breakpoint gates refill your bombs.
+- The painted arrows are `inline`: a speed boost. The gates are breakpoints: they refill your bombs.
 
 ## Phone version
 
@@ -64,7 +64,7 @@ Same engine, same friends server: logins and matches work across both addresses.
 - Four main buttons. The big one is OLLIE on the ground and TRICK in the air (tap to flip, swipe to pick the flip, hold to grab). GRIND also holds a manual when you land. The rider pushes by themselves.
 - Held upright, the camera is wider and sits higher so thumbs do not cover the rider. Sideways works too.
 - 120 Hz screens draw at 60, and Settings has a 30 fps battery option.
-- The first game opens with five cards that explain the C++ jokes. Each joke also gets a one-line note the first time it shows up. All the text is in `web/mobile/jokes.js`.
+- The first game opens with five cards that explain the C++ jokes. Jokes you run into are explained on the pause and finish screens, never over the road. All the text is in `web/mobile/jokes.js`.
 
 To deploy: `server/deploy.command` first, then `server/deploy-mobile.command`.
 
