@@ -2,8 +2,9 @@ name = "skate-or-segfault-mobile"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
-# Your own address: uncomment, change the pattern, deploy again. The domain must already be on Cloudflare.
-# routes = [{ pattern = "m.skate.example.com", custom_domain = true }]
+# The public address (the domain must already be on Cloudflare). workers_dev keeps the older workers.dev address working too.
+routes = [{ pattern = "skate-mobile.baffico.me", custom_domain = true }]
+workers_dev = true
 
 [assets]
 directory = "../../dist-mobile"

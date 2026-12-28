@@ -113,7 +113,7 @@
 
   // The last thing app.js does once the engine is up.
   direct = () => {
-    applyQuality(); const tip = $('tip'); if (!coarse) { const a = el('a', '', 'Play the full version'); a.href = 'https://skate-or-segfault.justinbaffico.workers.dev/'; tip.append('On a computer? ', a); } else if (ios && !navigator.standalone) tip.textContent = 'For full screen: Share, then Add to Home Screen.';
+    applyQuality(); const tip = $('tip'); if (!coarse) { const a = el('a', '', 'Play the full version'); a.href = 'https://skate.baffico.me/'; tip.append('On a computer? ', a); } else if (ios && !navigator.standalone) tip.textContent = 'For full screen: Share, then Add to Home Screen.';
     const q = new URLSearchParams(location.search), go = { free: 'bFree', run: 'bRun', luge: 'bLuge' }[q.get('play')]; if (!go || q.get('m')) return; $(go).onclick(); addEventListener('touchend', () => { if (running) goFull(); }, { once: true });
   };
 }
