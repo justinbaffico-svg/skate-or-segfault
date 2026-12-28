@@ -40,9 +40,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;border
 #tasks li::before{content:"";position:absolute;inset:0;background:var(--a);transform:scaleX(var(--v,0));transform-origin:0 0;transition:transform .2s}#tasks li.done::before{background:var(--b)}
 #tasks li span{position:relative}
 kbd{font:700 .92em var(--mono);border:2px solid var(--k);padding:0 5px;background:var(--p);white-space:nowrap}
-#pops{position:absolute;left:0;right:0;top:24%;display:grid;justify-items:center;gap:4px}
-#pops div{background:var(--k);color:var(--p);padding:2px 12px;font:400 18px/1.35 var(--disp);animation:pop .95s both}
-#pops .k1{font-size:clamp(28px,5.4vw,56px);background:var(--b);color:var(--k);animation-duration:1.5s;padding:0 18px;line-height:1.2}#pops .k2{font-size:clamp(22px,4vw,40px);animation-duration:1.4s}#pops .k0{font-size:14px;background:var(--p);color:var(--k)}#pops .k3{background:var(--a);color:var(--k)}
+#hud.luge #pops{top:calc(var(--t) + 92px)}#pops{position:absolute;left:0;right:0;top:calc(var(--t) + 126px);display:grid;justify-items:center;gap:4px}
+#pops div{background:var(--k);color:var(--p);padding:2px 12px;font:400 15px/1.35 var(--disp);animation:pop .7s both}
+#pops .k1{font-size:clamp(18px,2.5vw,30px);background:var(--b);color:var(--k);animation-duration:.9s;padding:0 18px;line-height:1.2}#pops .k2{font-size:clamp(17px,2.1vw,26px);animation-duration:.9s}#pops .k0{font-size:14px;background:var(--p);color:var(--k)}#pops .k3{background:var(--a);color:var(--k)}
 @keyframes pop{0%{transform:scale(1.7) rotate(-3deg);opacity:0}14%{transform:scale(1) rotate(-1.2deg);opacity:1}75%{opacity:1}100%{transform:translateY(-22px) rotate(-1.2deg);opacity:0}}
 #bal{position:absolute;left:50%;top:62%;width:190px;height:16px;margin-left:-95px;background:linear-gradient(90deg,var(--b) 0 14%,var(--p) 14% 86%,var(--b) 86%);border:3px solid var(--k)}#bal i{position:absolute;left:50%;top:-8px;width:8px;height:26px;margin-left:-4px;background:var(--k)}
 #bal.v{transform:rotate(-90deg);left:calc(50% + 130px);top:50%}
@@ -52,7 +52,7 @@ kbd{font:700 .92em var(--mono);border:2px solid var(--k);padding:0 5px;backgroun
 .bl{position:absolute;left:var(--l);bottom:var(--bt);display:grid;gap:8px;justify-items:start}
 .fuse{display:flex;gap:6px;padding:8px 10px}.fuse i{width:17px;height:17px;border-radius:50%;border:3px solid var(--k);background:conic-gradient(var(--k) calc(var(--f,0)*360deg),transparent 0)}
 .oc{display:flex;gap:8px;align-items:center;font-size:11px;font-weight:700}.oc .bar{width:92px}.oc .bar i{background:var(--a)}
-#district{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:400 clamp(24px,5vw,54px)/1.1 var(--disp);color:var(--k);background:var(--a);padding:4px 20px;opacity:0;white-space:nowrap}#district.on{animation:dist 2.6s both}
+#district{position:absolute;left:50%;top:calc(var(--t) + 92px);transform:translateX(-50%);font:400 clamp(17px,2.3vw,28px)/1.2 var(--disp);z-index:1;color:var(--k);background:var(--a);padding:4px 20px;opacity:0;white-space:nowrap}#district.on{animation:dist 1.3s both}
 @keyframes dist{0%{opacity:0;clip-path:inset(0 100% 0 0)}14%{opacity:1;clip-path:inset(0)}80%{opacity:1;clip-path:inset(0)}100%{opacity:0;clip-path:inset(0 0 0 100%)}}
 #stats{position:absolute;right:var(--r);bottom:var(--bt);background:var(--k);color:var(--p);padding:8px 12px;font:500 11px/1.55 var(--mono)}
 /* touch */
@@ -88,10 +88,10 @@ form{display:grid;gap:12px}.err{background:var(--b);padding:6px 10px;font-weight
 .ltr{font:400 20px/1 var(--disp);letter-spacing:.12em}.ltr s{text-decoration:none;opacity:.2}.ltr b{font-weight:400;background:var(--b)}
 .vs2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.vs2 div{border:2px solid var(--k);padding:10px}
 .sheet a{color:inherit}
-@media (max-width:640px){#keys{grid-template-columns:auto 1fr}#s-title{justify-content:flex-start;padding-top:calc(var(--t) + 12px)}#s-title nav{margin-top:auto}#district{white-space:normal;text-align:center;width:86vw}}
-@media (max-height:460px){.big span{display:none}.big b{font-size:16px}#s-title{gap:8px}nav{grid-template-columns:1fr 1fr;width:min(620px,70vw);gap:8px}nav .row{grid-column:1/-1}h1{font-size:15vh}#pops{top:35%}.who{font-size:11px}}
+@media (max-width:640px){#keys{grid-template-columns:auto 1fr}#s-title{justify-content:flex-start;padding-top:calc(var(--t) + 12px)}#s-title nav{margin-top:auto}}
+@media (max-height:460px){.big span{display:none}.big b{font-size:16px}#s-title{gap:8px}nav{grid-template-columns:1fr 1fr;width:min(620px,70vw);gap:8px}nav .row{grid-column:1/-1}h1{font-size:15vh}.who{font-size:11px}}
 @media (orientation:portrait){body.touch .bc{top:calc(var(--t) + 78px);width:70vw}body.touch .tc{top:calc(var(--t) + 158px)}body.touch .bl{left:var(--l);transform:none;bottom:calc(var(--bt) + 160px);justify-items:start}#stick{width:112px;height:112px;left:var(--l)}.t6{--x:0px;--y:262px}.t8{--x:98px;--y:228px}}
-@media (prefers-reduced-motion:reduce){#pops div{animation-duration:1.2s;animation-name:fade}@keyframes fade{0%,100%{opacity:0}15%,80%{opacity:1}}}
+@media (prefers-reduced-motion:reduce){#pops div{animation-name:fade}@keyframes fade{0%,100%{opacity:0}15%,80%{opacity:1}}}
 
 /* Phone layout, on top of style.css. #m outranks the shared body.touch rules. */
 #m{--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--t:max(12px,env(safe-area-inset-top));--bt:max(18px,calc(env(safe-area-inset-bottom) + 6px))}
@@ -102,12 +102,9 @@ form{display:grid;gap:12px}.err{background:var(--b);padding:6px 10px;font-weight
 #m .under{position:absolute;left:var(--l);right:var(--r);top:calc(var(--t) + 54px);display:grid;gap:8px;justify-items:center}
 #m #tasks{justify-items:center;max-width:100%}#m #tasks li{max-width:100%;font-size:13px;box-shadow:2px 2px 0 var(--k)}#m #tasks li:nth-child(n+2){display:none}
 #m .bc{position:static;transform:none;width:auto;max-width:92vw;text-align:center}#m .cNum{justify-content:center;font-size:28px;margin:0 0 4px}#m #cNames{font-size:11px;display:-webkit-inline-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#m #pops{top:27%}#m #bal{top:53%}#m #bal.v{top:44%}
+#m #pops{top:calc(var(--t) + 190px)}#m #district{top:calc(var(--t) + 158px)}#m .luge #district,#m .luge #pops{top:calc(var(--t) + 150px)}#m #bal{top:53%}#m #bal.v{top:44%}
 #m #stats{right:auto;left:var(--l);bottom:auto;top:calc(var(--t) + 54px);font-size:10px;z-index:2}
-#note{position:fixed;left:var(--l);right:var(--r);bottom:calc(var(--bt) + 250px);max-width:440px;margin:auto;pointer-events:auto;background:var(--a);color:var(--k);padding:9px 12px 10px;box-shadow:3px 3px 0 var(--k);animation:slip .22s ease-out}
-#note b{display:block;font:400 16px/1.2 var(--disp)}#note span{font-size:13px;line-height:1.4}
-@media (orientation:portrait) and (max-height:759px){#note{position:static;width:100%;margin:0 auto}#note:not([hidden])~#tasks,#note:not([hidden])~.meta{display:none}}      /* short screens: take the task strip's place, clear of the skater */
-@keyframes slip{from{opacity:0;transform:translateY(12px)}}
+.met{display:grid;gap:7px;font-size:13px}.met:empty{display:none}.met p{border-left:4px solid var(--a);padding-left:9px}
 
 /* thumbs */
 #m #stick{width:124px;height:124px;left:calc(var(--l) + 2px);bottom:calc(var(--bt) + 4px)}
@@ -123,8 +120,8 @@ form{display:grid;gap:12px}.err{background:var(--b);padding:6px 10px;font-weight
 
 #m .m2.drift{--w:96px;--x:124px;--y:8px;background:var(--b);font-size:16px}
 #m .m2.drift.on{background:var(--k)}
-#m #pops .k1{font-size:min(6.4vw,38px);white-space:nowrap}#m .luge #district{top:20%}
-#m .luge #note{position:static;width:100%;margin:0 auto}#m .luge .lugebar{order:-1}#m .luge .meta{display:none}
+#m #pops .k1{white-space:nowrap}
+#m .luge .lugebar{order:-1}#m .luge .meta{display:none}
 #m .lugebar{font-size:12px}#m .lugebar .line{width:min(34vw,150px)}
 #m .duel{display:grid;gap:12px;width:100%;justify-items:center;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;padding:0!important;text-align:left}
 
@@ -157,12 +154,12 @@ form{display:grid;gap:12px}.err{background:var(--b);padding:6px 10px;font-weight
 /* held sideways */
 @media (orientation:landscape){
   #m .under{right:auto;width:36vw;justify-items:start}#m #tasks{justify-items:start}#m .bc{text-align:left;max-width:36vw}#m .cNum{justify-content:flex-start}
-  #m #note{left:calc(var(--l) + 140px);right:calc(var(--r) + 220px);bottom:var(--bt)}#m #bal{top:66%}#m .m6{--x:178px}
+  #m .lugebar .line{width:76px}#m #pops{top:calc(var(--t) + 74px)}#m #district,#m .luge #pops,#m .luge #district{top:calc(var(--t) + 42px)}#m #bal{top:66%}#m .m6{--x:178px}
   #m nav{grid-template-columns:repeat(4,1fr);width:min(760px,100%);max-width:none}#m nav .row{grid-column:1/-1}#m #bWhat{flex-basis:auto}#m h1{font-size:min(9vw,19vh)}
   #s-intro{grid-template-rows:minmax(0,1fr) auto;grid-template-columns:42% 1fr}#iArt{grid-row:1/3;padding-bottom:var(--bt)}#iText{border-top:0;border-left:3px solid var(--k);padding:calc(var(--t) + 4px) var(--r) 10px 20px;font-size:14px}#iText h2{font-size:24px}#iNav{border-left:3px solid var(--k);padding-left:20px}
   .race{--go:min(42vw - 28px,400px)}.wall,.ramp svg{width:min(34vw,280px)}
 }
-@media (prefers-reduced-motion:reduce){.wall.boom i,.ramp.boom .b,.ramp.boom .x{animation-duration:.01s}.race i{animation:none}.race.slow i{transform:translateX(calc((var(--go) - 30px)*.38))}.race.fast i{transform:translateX(calc(var(--go) - 30px))}#note{animation:none}}
+@media (prefers-reduced-motion:reduce){.wall.boom i,.ramp.boom .b,.ramp.boom .x{animation-duration:.01s}.race i{animation:none}.race.slow i{transform:translateX(calc((var(--go) - 30px)*.38))}.race.fast i{transform:translateX(calc(var(--go) - 30px))}}
 @media (orientation:portrait) and (max-height:700px){#m .big span{display:none}#m .big{padding-block:7px}#m nav{gap:8px}}
 #m:has(#s-over:not([hidden])) #touch{display:none}
 </style>
@@ -179,7 +176,6 @@ form{display:grid;gap:12px}.err{background:var(--b);padding:6px 10px;font-weight
     <button id="pauseBtn" class="chip" aria-label="Pause">II</button>
   </div>
   <div class="under">
-    <div id="note" role="status" hidden><b></b><span></span></div>
     <ul id="tasks"></ul>
     <div class="chip ping" id="ping" hidden><span id="pingWord">COLD</span><div class="bar"><i id="pingBar"></i></div><small id="pingLock"></small></div>
     <div class="chip lugebar" id="race" hidden><b id="mph">0</b><span>mph</span><div class="line"><i id="foeDot"></i><i id="meDot"></i></div><span id="place">1st</span></div>
@@ -225,13 +221,14 @@ form{display:grid;gap:12px}.err{background:var(--b);padding:6px 10px;font-weight
   <section id="s-pause" class="sheet" hidden>
     <h2>Paused</h2>
     <div class="row"><button class="go" id="pResume">Resume</button><button id="pRestart">Restart</button><button id="pSet">Settings</button><button id="pQuit">Quit</button></div>
+    <div class="met"></div>
     <div id="keys" class="mono"></div>
   </section>
   <section id="s-set" class="sheet" hidden>
     <h2>Settings</h2>
     <div class="opt" id="oT2"><span>Tilt to steer the luge</span></div>
     <div class="opt" id="oP2"><span>Push by itself</span></div>
-    <div class="opt" id="oN"><span>Explain the jokes</span></div>
+    <div class="opt" id="oN"><span>Explain jokes on the pause and finish screens</span></div>
     <div class="opt" id="oR"><span>Frame rate</span></div>
     <div class="opt" id="oQ"><span>Graphics</span></div>
     <div class="opt" id="oM"><span>Music</span></div>
@@ -242,6 +239,7 @@ form{display:grid;gap:12px}.err{background:var(--b);padding:6px 10px;font-weight
   </section>
   <section id="s-over" class="sheet" hidden>
     <h2 id="oT"></h2><p id="oP"></p><dl id="oL"></dl>
+    <div class="met"></div>
     <div class="row"><button class="go" id="oAgain">Again</button><button id="oQuit">Menu</button></div>
   </section>
   <section id="s-vs" class="sheet wide" hidden></section>
@@ -411,12 +409,13 @@ function mixAudio(h) {
 
 /* ---------------------------------------------------------------- HUD */
 let taskCache = [], prevD = -1, vals = {}, hudT = 0; const txt = (id, v) => { if (vals[id] !== v) { vals[id] = v; $(id).textContent = v; } }, vis = (id, v) => { const e = $(id); if (e.hidden === v) e.hidden = !v; }, str = i => M.UTF8ToString(M._str(i)), num = n => Math.floor(n).toLocaleString('en-US');
-M.pop = (s, k) => { if (!running || paused) return; const p = $('pops'), d = document.createElement('div'); d.className = 'k' + k; d.textContent = s; if (k === 0) { const o = p.querySelector('.k0'); if (o) o.remove(); } else while (p.children.length > 3) p.firstChild.remove(); p.append(d); d.addEventListener('animationend', () => d.remove()); };
+let split = '';
+M.pop = (s, k) => { if (!running || paused) return; const luge = lastStart[0] === MODE.LUGE; if (luge && s.startsWith('BREAKPOINT')) { split = s.replace('BREAKPOINT', ''); return; } if (luge && (k === 0 || k === 3)) return; const p = $('pops'), d = document.createElement('div'); d.className = 'k' + k; d.textContent = s; if (k === 0) { const o = p.querySelector('.k0'); if (o) o.remove(); } else while (p.children.length > (luge || device === 'touch' ? 0 : 1)) p.firstChild.remove(); p.append(d); d.addEventListener('animationend', () => d.remove()); };
 M.saveTut = t => store.set('tut', Math.max(t, store.get('tut', 0)));
 function pal(i) { const p = PALS[i], s = document.documentElement.style; ['--k', '--a', '--b', '--p'].forEach((v, n) => s.setProperty(v, p[n])); }
 let dHold = 0, dCand = -1;
 function drawHud(h, now) {
-  const mode = h[10], d = h[19]; if (d !== dCand) { dCand = d; dHold = now; } if (d !== prevD && now - dHold > 350) { prevD = d; pal(d); if (running && (mode === 1 || mode === 2 || mode === 5)) { const e = $('district'); e.textContent = (mode === 5 ? ROADS : DISTRICTS)[d]; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); } }
+  const mode = h[10], d = h[19]; if (d !== dCand) { dCand = d; dHold = now; } if (d !== prevD && now - dHold > 350) { prevD = d; pal(d); if (running && (mode === 1 || mode === 2 || mode === 5)) { const e = $('district'); const name = (mode === 5 ? ROADS : DISTRICTS)[d]; e.dataset.name = name; e.textContent = name + split; split = ''; if (mode === 5) $('pops').textContent = ''; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); } }
   if (!running) return; txt('score', num(h[0]));
   vis('combo', h[2] > 0); if (h[2] > 0) { txt('cPts', num(h[1])); txt('cMul', 'x' + h[2]); const c = $('cMul').parentElement; if ((h[2] >= 3) !== c.classList.contains('hot')) c.classList.toggle('hot'); if (now > hudT) { let n = str(0); if (n.length > 88) n = '…' + n.slice(-86); txt('cNames', n); } }
   const f = $('fuse').children; for (let i = 0; i < 5; i++) { const v = Math.round(Math.max(0, Math.min(1, h[3] - i)) * 16) / 16; if (vals['f' + i] !== v) { vals['f' + i] = v; f[i].style.setProperty('--f', v); } }
@@ -433,7 +432,7 @@ function drawKeys() { const g = glyphs(), rows = running && lastStart[0] === MOD
 /* ---------------------------------------------------------------- screens */
 let backTo = 's-title'; const onOverShown = () => !$('s-over').hidden || !$('s-vs').hidden;
 function show(id) { for (const s of document.querySelectorAll('#ui section')) s.hidden = s.id !== id; if (id) { screen = id; document.querySelectorAll('.sel').forEach(e => e.classList.remove('sel')); if (document.pointerLockElement) document.exitPointerLock(); } $('hud').hidden = !running || id === 's-vs' || id === 's-over'; updTouch(); }
-function play(mode, seed, secs) { lastStart = [mode, seed, secs]; if (mode === MODE.LUGE) prevD = -1; $('district').classList.remove('on'); onOver = null; running = true; paused = false; vals = {}; taskCache = []; $('pops').textContent = ''; $('cNames').textContent = ''; M._start(mode, seed, secs); $('tPlant').hidden = mode !== 3; show(''); $('hud').hidden = false; if (device === 'touch') goFull(); }
+function play(mode, seed, secs) { lastStart = [mode, seed, secs]; if (mode === MODE.LUGE) prevD = -1; $('district').classList.remove('on'); split = ''; $('hud').classList.toggle('luge', mode === MODE.LUGE); onOver = null; running = true; paused = false; vals = {}; taskCache = []; $('pops').textContent = ''; $('cNames').textContent = ''; M._start(mode, seed, secs); $('tPlant').hidden = mode !== 3; show(''); $('hud').hidden = false; if (device === 'touch') goFull(); }
 function goFull() { const e = document.documentElement; if (location.protocol !== 'file:' && e.requestFullscreen && !document.fullscreenElement) e.requestFullscreen({ navigationUI: 'hide' }).then(() => screenLock()).catch(() => {}); } const screenLock = () => { try { const r = window.screen.orientation.lock('landscape'); if (r) r.catch(() => {}); } catch {} };
 function menu() { running = paused = false; onOver = null; M._start(0, 0xC0DE, -1); show('s-title'); const b = store.get('best', 0), l = store.get('luge', 0); $('best').textContent = [b ? `Best run ${num(b)}` : '', l ? `Best luge ${clock(l)}` : ''].filter(Boolean).join('   '); }
 function togglePause(force) { if (!running || onOverShown() || !$('s-set').hidden) return; paused = force === true ? true : !paused; if (paused) { drawKeys(); $('pRestart').hidden = lastStart[0] === MODE.HIDE || lastStart[0] === MODE.SEEK; show('s-pause'); $('hud').hidden = true; } else show(''); if (!paused) $('hud').hidden = false; }
@@ -461,7 +460,7 @@ createGame(M).then(() => {
   cv.width = 0; size(); hudP = M._hud(); const mob = matchMedia('(pointer:coarse)').matches, weak = (navigator.hardwareConcurrency || 4) <= 4; if (mob) setDevice('touch'); M._set_start_tier(mob ? (weak ? 0 : 1) : weak ? 1 : 2, mob ? 2 : 3); if (cfg.q >= 0) M._set_quality(cfg.q); M._set_flash(cfg.flash); M._set_tut(store.get('tut', 0)); pal(0); named(); menu(); requestAnimationFrame(loop); Versus.boot(); window.GAME = M; direct();
 });
 
-/* Every programming joke in the game, in plain words. CARDS open the first game; NOTES appear the first time a joke turns up while you skate. */
+/* Every programming joke in the game, in plain words. CARDS open the first game; NOTES are listed on the pause and finish screens after a joke turns up. */
 const CARDS = [
   { art: 'lots', h: "What's a segfault?",
     p: 'Memory is a street of numbered lots, and every program gets its own. If one steps onto a lot it was never given, the system shuts it down on the spot. That\'s a segmentation fault, or segfault.',
@@ -492,7 +491,6 @@ const RACE_CARD = { art: 'race', h: "What's a race condition?",
 const NOTES = [
   [/^BLOCKED THREAD$/, 'Blocked thread', 'A job that\'s stuck waiting and can\'t move. You just did that to your rival.'],
   [/^UNDERFLOW$/, 'Underflow', 'Reading from before the start of a row of data. You went under too.'],
-  [/^BREAKPOINT/, 'Breakpoint', 'A spot where a programmer tells the program to stop, so they can look around. Here you get to keep rolling.'],
   [/^inline$/, 'inline', 'A C++ hint: paste this code right here and skip the trip. A shortcut, so you speed up.'],
   [/^free\((car|truck)\)$/, 'free()', 'How a program hands memory back when it\'s done with it. Here, the memory had wheels.'],
   [/^SEGFAULT$/, 'Segfault', 'You touched memory that isn\'t yours. A real program would close right here. You get five bombs.'],
@@ -570,32 +568,29 @@ const NOTES = [
   goFull = () => { const e = document.documentElement; if (location.protocol !== 'file:' && coarse && e.requestFullscreen && !document.fullscreenElement) e.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); };     // no forced landscape: it plays both ways
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); running = false; const s = $('s-vs'), b = el('button', 'go', 'Reload'); b.onclick = () => location.reload(); s.textContent = ''; s.append(el('h2', '', 'Your phone took its memory back'), el('p', '', 'It needed the graphics memory for something else and closed the picture. Reload to skate again.'), b); show('s-vs'); });
 
-  /* ---- joke notes: one sentence, once each, the first time a joke turns up */
-  const note = $('note'), told = new Set(store.get('told', [])); let queue = [], noteLeft = 0, rest = 0, hudWas = 0;
-  function explain(s) { if (!cfg.notes) return; const i = NOTES.findIndex(n => n[0].test(s)); if (i < 0 || told.has(i) || queue.includes(i)) return; if (i < 14) queue.unshift(i); else queue.push(i); queue.length = Math.min(queue.length, 3); }
-  function runNotes(ms) {
-    if (noteLeft > 0) { noteLeft -= ms; if (noteLeft <= 0) { note.hidden = true; rest = 2500; } return; } if (rest > 0) { rest -= ms; return; }
-    if (!queue.length) return; const i = queue.shift(), [, t, p] = NOTES[i]; told.add(i); store.set('told', [...told]); note.children[0].textContent = t; note.children[1].textContent = p; note.hidden = false; noteLeft = 2600 + p.length * 55;
-  }
-  note.addEventListener('pointerdown', e => { e.stopPropagation(); noteLeft = 1; });
+  /* ---- joke notes: collected while you skate, shown on the pause and finish screens so nothing to read covers the road */
+  let met = [];
+  function explain(s) { if (!cfg.notes) return; const i = NOTES.findIndex(n => n[0].test(s)); if (i >= 0) met = [i, ...met.filter(x => x !== i)].slice(0, 4); }
+  function listMet() { for (const box of document.querySelectorAll('.met')) { box.textContent = ''; if (!cfg.notes || !met.length) continue; box.append(el('h3', '', 'Jokes from this run')); for (const i of met) { const p = el('p'); p.append(el('b', '', NOTES[i][1]), ' ' + NOTES[i][2]); box.append(p); } } }
+  const baseShow = show; show = id => { if (id === 's-pause' || id === 's-over') listMet(); baseShow(id); };
   const basePop = M.pop; M.pop = (s, k) => { basePop(s, k); if (running && !paused) explain(s); };
 
   let label = '', slide = '', place = ''; const main = $('mMain').children, slideB = $('mSlide').firstElementChild;
   const baseHud = drawHud; drawHud = (h, now) => {
-    baseHud(h, now); st = h[31]; const ms = Math.min(100, now - hudWas); hudWas = now; if (!running || paused) return;
+    baseHud(h, now); st = h[31]; if (!running || paused) return;
     const a = st === AIR, s = a ? (sy < -.35 ? 'BACK FLIP' : 'FRONT FLIP') : 'SLIDE'; if (label !== (label = h[10] === 5 ? (a ? 'ROLL' : 'HOP') : a ? 'TRICK' : 'OLLIE')) { main[0].textContent = label; main[1].textContent = a ? (h[10] === 5 ? 'tap, or hold' : 'flip or grab') : 'hold, let go'; $('mMain').classList.toggle('air', a); } if (slide !== s) slideB.textContent = slide = s;
-    const d = $('district').textContent; if (d !== place) { place = d; explain(d); } runNotes(ms);
+    const d = $('district').dataset.name; if (d && d !== place) { place = d; explain(d); }
   };
 
   /* ---- menus */
-  const basePlay = play; play = (...a) => { touched = grindHeld = false; act = ''; flips = tBtn = 0; queue = []; noteLeft = rest = 0; note.hidden = true; basePlay(...a); wake(); const l = a[0] === MODE.LUGE, g = $('mGrind').children; $('mSlide').hidden = l; $('hud').classList.toggle('luge', l); $('mGrind').classList.toggle('drift', l); g[0].textContent = l ? 'DRIFT' : 'GRIND'; g[1].textContent = l ? 'then boost' : '+ manual'; tiltOn(l && cfg.tilt); };
+  const basePlay = play; play = (...a) => { touched = grindHeld = false; act = ''; flips = tBtn = 0; met = []; place = ''; delete $('district').dataset.name; basePlay(...a); wake(); const l = a[0] === MODE.LUGE, g = $('mGrind').children; $('mSlide').hidden = l; $('mGrind').classList.toggle('drift', l); g[0].textContent = l ? 'DRIFT' : 'GRIND'; g[1].textContent = l ? 'then boost' : '+ manual'; tiltOn(l && cfg.tilt); };
   const baseMenu = menu; menu = () => { baseMenu(); sleep(); };
   const baseKeys = drawKeys; drawKeys = () => {
     if (device === 'pad') return baseKeys(); const k = $('keys'); k.textContent = '';
     for (const [a, t] of luge() ? [['Left thumb', 'Lean. Pull back to brake'], ['HOP', 'Hold, then let go'], ['ROLL', 'In the air. Tap to barrel roll, hold for a starfish'], ['DRIFT', 'Hold and lean, let go for a boost'], ['BOMB', 'Clear the road ahead'], ['SLOW', 'Hold for slow-mo']] : [['Left thumb', 'Steer. Pull back to brake'], ['OLLIE', 'Hold, then let go to jump'], ['TRICK', 'In the air. Tap to flip, swipe to pick the flip, hold to grab'], ['GRIND', 'Hold near a rail or wall. Hold as you land for a manual'], ['BOMB', 'Throw. In the air: blast jump'], ['SLIDE', 'Hold and turn, let go for a boost. In the air: frontflip, or backflip with the stick pulled back'], ['SLOW', 'Hold for slow-mo'], ['Right thumb', 'Drag on the picture to look around']]) k.append(el('kbd', '', a), el('span', '', t));
   };
   const baseOptions = options; options = () => {
-    baseOptions(); const mk = (id, key, opts) => { const o = $(id); o.querySelectorAll('button').forEach(b => b.remove()); for (const [n, v] of opts) { const b = el('button', cfg[key] === v ? 'on' : '', n); b.setAttribute('aria-pressed', cfg[key] === v); b.onclick = () => { cfg[key] = v; saveCfg(); if (key === 'tilt') tiltOn(v && luge()), v && askTilt(); if (key === 'notes' && v) { told.clear(); store.set('told', []); } options(); }; o.append(b); } };
+    baseOptions(); const mk = (id, key, opts) => { const o = $(id); o.querySelectorAll('button').forEach(b => b.remove()); for (const [n, v] of opts) { const b = el('button', cfg[key] === v ? 'on' : '', n); b.setAttribute('aria-pressed', cfg[key] === v); b.onclick = () => { cfg[key] = v; saveCfg(); if (key === 'tilt') tiltOn(v && luge()), v && askTilt(); options(); }; o.append(b); } };
     mk('oT2', 'tilt', [['Off', 0], ['On', 1]]); mk('oP2', 'push', [['Off', 0], ['On', 1]]); mk('oN', 'notes', [['Off', 0], ['On', 1]]); mk('oR', 'fps', [['60', 60], ['30, saves battery', 30]]); applyQuality();
   };
 

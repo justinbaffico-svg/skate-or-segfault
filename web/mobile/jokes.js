@@ -1,4 +1,4 @@
-/* Every programming joke in the game, in plain words. CARDS open the first game; NOTES appear the first time a joke turns up while you skate. */
+/* Every programming joke in the game, in plain words. CARDS open the first game; NOTES are listed on the pause and finish screens after a joke turns up. */
 const CARDS = [
   { art: 'lots', h: "What's a segfault?",
     p: 'Memory is a street of numbered lots, and every program gets its own. If one steps onto a lot it was never given, the system shuts it down on the spot. That\'s a segmentation fault, or segfault.',
@@ -29,7 +29,6 @@ const RACE_CARD = { art: 'race', h: "What's a race condition?",
 const NOTES = [
   [/^BLOCKED THREAD$/, 'Blocked thread', 'A job that\'s stuck waiting and can\'t move. You just did that to your rival.'],
   [/^UNDERFLOW$/, 'Underflow', 'Reading from before the start of a row of data. You went under too.'],
-  [/^BREAKPOINT/, 'Breakpoint', 'A spot where a programmer tells the program to stop, so they can look around. Here you get to keep rolling.'],
   [/^inline$/, 'inline', 'A C++ hint: paste this code right here and skip the trip. A shortcut, so you speed up.'],
   [/^free\((car|truck)\)$/, 'free()', 'How a program hands memory back when it\'s done with it. Here, the memory had wheels.'],
   [/^SEGFAULT$/, 'Segfault', 'You touched memory that isn\'t yours. A real program would close right here. You get five bombs.'],
