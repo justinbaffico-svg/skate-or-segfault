@@ -2,9 +2,10 @@
 #pragma once
 #include "skater.h"
 
-enum { M_TITLE, M_FREE, M_RUN, M_HIDE, M_SEEK };
+enum { M_TITLE, M_FREE, M_RUN, M_HIDE, M_SEEK, M_LUGE };
+static void lugeBlast(v3 p, float r, int fl); static void lugeCamera(float dt); static v3 lugeAim(); static float lugeLean(); static void startLuge(u32 seed);      // luge.h
 static int gMode = M_TITLE, gOver = 0, gResult = 0; static float gLeft = -1, gModeT = 0, gHeat = 0, gGcPause = 0, gGcAcc = 0, gGlitch = 0, gSlow = 1; static bool gFlashOk = true;
-static float HUD[48];
+static float HUD[64];
 
 // ---- bombs ---------------------------------------------------------------------------------------
 struct Bomb { v3 p, v; float t; int foe; }; static Pool<Bomb, 16> gBomb;
@@ -47,6 +48,7 @@ static void onFreed(int cells, v3 at, bool collapse) {
 }
 static void killFoe(int i) { Foe f = gFoe[i]; gFoe.kill(i); for (int k = 0; k < gBomb.n; k++) gBomb[k].foe = -1; St.foes++; P.score += f.big ? 2500 : 500; gHeat = fmaxf(0, gHeat - .25f); for (int k = 0; k < (f.big ? 40 : 16); k++) spawnDebris(f.p + R.dir() * .5f, R.dir() * R.r(4, 13) + V(0, 5, 0), R.r(.1f, .3f), k & 1 ? ink(.75f, 0, .1f) : ink(.2f, .8f, 0), R.r(2, 4)); queueBlast(f.p, f.big ? 7.5f : 3.4f, .02f, BL_CHAIN); if (P.mult || P.st != S_GROUND) trick("free(gc)", 350); else js_pop("free(gc)", POP_INFO); }
 static void onBlast(v3 p, float r, int fl) {
+    if (gMode == M_LUGE) { lugeBlast(p, r, fl); return; }
     v3 d = eye() - p; float L = len(d), reach = r + 3.2f;
     if (gLive && L < reach && P.st != S_BAIL && !(fl & BL_COMBO)) {
         if (fl & BL_MINE) bail("MINE"); else {
@@ -79,7 +81,7 @@ static void newTask(int i) {
     int d; if (gTut < NTUT) { d = gTut++; for (int k = 0; k < 3; k++) if (k != i && gTask[k].d == d) d = gTut < NTUT ? gTut++ : NTUT; } else { bool dup; int g = 0; do { d = R.i(NTUT, NTD - 1); dup = false; for (int k = 0; k < 3; k++) dup |= k != i && gTask[k].d == d; } while (dup && g++ < 40); }
     const TaskDef& t = TD[d]; float goal = fminf(t.a + t.step * gLevel[d], t.peak && t.stat == &St.spin ? 1080 : 1e9f); if (t.peak) *t.stat = 0; gTask[i] = {d, *t.stat, goal, 0}; snprintf(gTaskTxt[i], sizeof gTaskTxt[i], t.text, goal / t.unit);
 }
-static float taskProg(int i) { Task& t = gTask[i]; const TaskDef& d = TD[t.d]; return sat((d.peak ? *d.stat : *d.stat - t.base) / t.goal); }
+static float taskProg(int i) { Task& t = gTask[i]; if (t.goal <= 0) return 0; const TaskDef& d = TD[t.d]; return sat((d.peak ? *d.stat : *d.stat - t.base) / t.goal); }
 static void updateTasks(float dt) {
     if (gMode != M_FREE && gMode != M_RUN) return;
     for (int i = 0; i < 3; i++) { Task& t = gTask[i]; if (t.flash > 0) { t.flash -= dt; if (t.flash <= 0) newTask(i); continue; } if (taskProg(i) >= 1) { t.flash = 1.4f; gLevel[t.d]++; gDone++; P.score += 1000 + 500 * gLevel[t.d]; P.bombs = 5; P.focus = fminf(1, P.focus + .3f); if (gMode == M_RUN) { gLeft += 12; js_pop("+12 SEC", POP_INFO); } sfx(SX_WIN, .6f); if (t.d < NTUT) js_save(t.d + 1); } }
@@ -193,6 +195,10 @@ static void autoQuality(float dt) {
 // ---- camera ------------------------------------------------------------------------------------------------------
 static struct { v3 pos, tgt; float yaw = 0, off = 0, pitch = .24f, dist = 5.5f, manual = 0, air = 0, fov = 1.05f, orbit = .6f; } C;
 static void updateCamera(float dt) {
+#ifdef MOBILE
+    gLens = gMode != M_TITLE && G.aspect < 1 ? .2f : 0;
+#endif
+    if (gMode == M_LUGE) { lugeCamera(dt); return; }
     bool title = gMode == M_TITLE; v3 at = P.st == S_BAIL ? P.rag[J_HIP] : P.p + V(0, .95f, 0); float sp = len(flat(P.v));
     if (title) { C.orbit += gRealDt * .16f; float a = PI * -.2f + sinf(C.orbit) * .6f; v3 t = P.p + V(0, 1.0f, 0), q = t + V(sinf(a) * 4.0f, .65f + .25f * sinf(a * .7f), cosf(a) * 4.0f); v3 r = norm(cross(t - q, V(0, 1, 0))); float sh = G.aspect > 1.2f ? 1.45f : 0; t = t - r * sh + V(0, G.aspect < 1 ? -.55f : 0, 0); C.pos = q; C.tgt = t; G.fov = .95f; C.yaw = 0; gCamYaw = 0; return; }
     float look = In.rx * 2.8f * gRealDt + In.mx * .0024f, lookY = In.ry * 1.8f * gRealDt + In.my * .0018f; if (fabsf(look) + fabsf(lookY) > .0005f) C.manual = 1.3f; else C.manual -= gRealDt;
@@ -203,14 +209,14 @@ static void updateCamera(float dt) {
     v3 w = C.tgt - dir * C.dist; float f = rayVox(C.tgt, w); if (f < 1) w = mix(C.tgt, w, fmaxf(f * .92f, .16f)); float gh = roughHeight(w.x, w.z) + .35f; if (w.y < gh) w.y = gh; C.pos = w; C.fov = damp(C.fov, 1.02f + sat((sp - 9) / 16) * .26f + (gSlow < .6f ? -.1f : 0), 4, gRealDt); G.fov = C.fov;
 }
 static void drawCams(v3& pos, v3& tgt, v3& up) {
-    gTrauma = fmaxf(0, gTrauma - gRealDt * 1.35f); float s = gTrauma * gTrauma * .5f, t = gRealDt > 0 ? (float)emscripten_get_now() * .001f : 0; auto n = [&](float k) { return sinf(t * 47 * k + k * 13) * .6f + sinf(t * 83 * k + k * 5) * .4f; }; pos = C.pos + V(n(1), n(1.1f), n(.9f)) * (s * .7f); tgt = C.tgt + V(n(1.2f), n(.8f), n(1.3f)) * s; v3 f = norm(tgt - pos), r = cross(f, V(0, 1, 0)); up = V(0, 1, 0) + r * (n(.7f) * s * .16f + (P.st == S_GROUND ? In.lx * sat(len(P.v) / 14) * .035f : 0));
+    gTrauma = fmaxf(0, gTrauma - gRealDt * 1.35f); float s = gTrauma * gTrauma * .5f, t = gRealDt > 0 ? (float)emscripten_get_now() * .001f : 0; auto n = [&](float k) { return sinf(t * 47 * k + k * 13) * .6f + sinf(t * 83 * k + k * 5) * .4f; }; pos = C.pos + V(n(1), n(1.1f), n(.9f)) * (s * .7f); tgt = (gHill ? lugeAim() : C.tgt) + V(n(1.2f), n(.8f), n(1.3f)) * s; v3 f = norm(tgt - pos), r = cross(f, V(0, 1, 0)); up = V(0, 1, 0) + r * (n(.7f) * s * .16f + (P.st == S_GROUND ? (gHill ? lugeLean() : In.lx * sat(len(P.v) / 14) * .035f) : 0));
 }
 
 // ---- mode control --------------------------------------------------------------------------------------------------
 static void resetRider() { Look l = P.look; P = Skater(); P.look = l; P.p = SPAWN + V(0, .05f, 0); P.v = V(0, 0, 0); P.up = V(0, 1, 0); P.fwd = V(0, 0, 1); P.st = S_GROUND; P.board = makeFrame(P.p, P.up, P.fwd); C.yaw = C.off = 0; C.tgt = P.p + V(0, 1.3f, 0); C.manual = 0; C.pitch = .24f; posePlayer(1); gBomb.clear(); gFoe.clear(); gShot.clear(); gPend.clear(); gHeat = 0; gSlow = 1; gGcPause = 0; }
 static void startMode(int m, u32 seed, float secs) {
-    gArena = m == M_HIDE || m == M_SEEK; bool fresh = m == M_FREE || m == M_RUN || m == M_TITLE; if (fresh) { resetWorld(seed); gPuff.clear(); for (auto& l : dlf) l = 0; sScN = 0; } gMode = m; gLive = m != M_TITLE; gOver = 0; gResult = 0; gModeT = 0; gLeft = secs; resetRider(); memset(&St, 0, sizeof St);
+    gArena = m == M_HIDE || m == M_SEEK; bool fresh = m != M_HIDE && m != M_SEEK; gHill = m == M_LUGE; for (auto& s : gStrip) s.used = false; if (fresh) { resetWorld(seed); gPuff.clear(); for (auto& l : dlf) l = 0; sScN = 0; } gMode = m; gLive = m != M_TITLE; gOver = 0; gResult = 0; gModeT = 0; gLeft = secs; resetRider(); memset(&St, 0, sizeof St);
     if (m == M_FREE || m == M_RUN) { gTask[0].d = gTask[1].d = gTask[2].d = -1; for (int& l : gLevel) l = 0; if (m == M_RUN) gTut = imax(gTut, NTUT); for (int i = 0; i < 3; i++) newTask(i); }
-    if (m == M_HIDE) { memset(&Vs, 0, sizeof Vs); gRecN = 0; gRecT = 0; gTrailN = 0; } if (m == M_SEEK) gCold = false; streamWorld(P.p, V(0, 0, 1), 9);
+    if (m == M_HIDE) { memset(&Vs, 0, sizeof Vs); gRecN = 0; gRecT = 0; gTrailN = 0; } if (m == M_SEEK) gCold = false; if (m == M_LUGE) startLuge(seed); else streamWorld(P.p, V(0, 0, 1), 9);
 }
 static void endHide() { if (gMode != M_HIDE || gOver) return; bank(); if (!Vs.placed) { v3 at = P.st == S_BAIL ? P.rag[J_HIP] : P.p; at.y = fmaxf(at.y, surfaceAt(at).h); if (len(flat(at - SPAWN)) < 22) at = V(50, 0, 30); Vs.placed = true; Vs.core = at + V(0, .65f, 0); } gOver = 1; gResult = 1; }

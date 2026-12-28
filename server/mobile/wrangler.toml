@@ -1,0 +1,17 @@
+name = "skate-or-segfault-mobile"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Your own address: uncomment, change the pattern, deploy again. The domain must already be on Cloudflare.
+# routes = [{ pattern = "m.skate.example.com", custom_domain = true }]
+
+[assets]
+directory = "../../dist-mobile"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# The turn server lives in the main Worker. Deploy that one first (../deploy.command).
+[[durable_objects.bindings]]
+name = "CREW"
+class_name = "Crew"
+script_name = "skate-or-segfault"

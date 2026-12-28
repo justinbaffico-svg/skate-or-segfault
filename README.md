@@ -2,9 +2,11 @@
 
 Skateboarding plus demolition, written in C++ and compiled to WebAssembly. Your combo is the bomb.
 
-**Play it: https://skate-or-segfault.justinbaffico.workers.dev**
+**Full version: https://skate-or-segfault.justinbaffico.workers.dev**
 
-Straight into solo free skate, no login: https://skate-or-segfault.justinbaffico.workers.dev/?play=free (or `?play=run` for the two-minute run)
+**Phone version: https://skate-or-segfault-mobile.justinbaffico.workers.dev**
+
+Straight into solo free skate, no login: https://skate-or-segfault.justinbaffico.workers.dev/?play=free (or `?play=run` for the two-minute run, `?play=luge` for downhill). The same links work on the phone address.
 
 ![Screenshots](docs/shots.png)
 
@@ -38,6 +40,33 @@ Straight into solo free skate, no login: https://skate-or-segfault.justinbaffico
 - Bombs under you launch you. Chain them.
 - Ramps, rails and bowls are `const`: they survive everything. Buildings, cars and fuel tanks do not.
 - Break enough city and the **Garbage Collectors** come. Bomb them or stomp them. If one hits you, the game takes a GC pause.
+
+## Downhill luge
+
+A new 3.2 km mountain road every run, a rival thread to beat, and traffic both ways. Most runs take 80 to 100 seconds.
+
+| Action | PlayStation | Keyboard | Phone |
+|---|---|---|---|
+| Lean | Left stick | A D | Left thumb, or tilt (Settings) |
+| Tuck / brake | Stick up / down | W / S | Tucks by itself / pull back |
+| Hop (hold, release) | Cross | Space | HOP |
+| Barrel roll, starfish (in the air) | Square, Circle | J, K | ROLL: tap, or hold |
+| Drift, then boost | R1 | E | DRIFT |
+| Bomb, slow-mo | R2, L2 | F, Shift | BOMB, SLOW |
+
+- Go **under** a truck, between its wheels: UNDERFLOW. Close passes and jumps also build the combo, and x3 still detonates.
+- The painted arrows are `inline`: a speed boost. Breakpoint gates refill your bombs.
+
+## Phone version
+
+Same engine, same friends server: logins and matches work across both addresses. What differs:
+
+- Four main buttons. The big one is OLLIE on the ground and TRICK in the air (tap to flip, swipe to pick the flip, hold to grab). GRIND also holds a manual when you land. The rider pushes by themselves.
+- Held upright, the camera is wider and sits higher so thumbs do not cover the rider. Sideways works too.
+- 120 Hz screens draw at 60, and Settings has a 30 fps battery option.
+- The first game opens with five cards that explain the C++ jokes. Each joke also gets a one-line note the first time it shows up. All the text is in `web/mobile/jokes.js`.
+
+To deploy: `server/deploy.command` first, then `server/deploy-mobile.command`.
 
 ## Game of SEGV (turn-based)
 
@@ -76,9 +105,11 @@ Settings > Engine stats shows this live. Graphics adjusts itself (resolution, sh
 | `src/world.h` | City generator, streaming, surfaces, demolition |
 | `src/skater.h` | Physics, tricks, grinds, bails |
 | `src/game.h` | Enemies, tasks, versus, camera, auto quality |
+| `src/luge.h` | Downhill luge: road, scenery, traffic, rival, physics |
 | `src/gfx.h`, `src/mesh.h` | Renderer, riso print shader, culling |
 | `src/fx.h`, `src/rig.h`, `src/audio.h` | Explosions, characters, synthesised sound and music |
 | `web/` | Page, HUD, input, menus |
+| `web/mobile/` | Phone version: layered over `web/` by `web/pack.py`, output in `dist-mobile/` |
 | `server/worker.js`, `web/rules.js` | Turn server, match rules |
 
 Rebuild with `./build.sh` (installs its compiler into `.toolchain/` if missing). Fonts: Dela Gothic One and Martian Mono, SIL Open Font License.
