@@ -2,11 +2,11 @@
 
 Skateboarding plus demolition, written in C++ and compiled to WebAssembly. Your combo is the bomb.
 
-**Full version: https://skate-or-segfault.justinbaffico.workers.dev**
+**Full version: https://skate.baffico.me**
 
-**Phone version: https://skate-or-segfault-mobile.justinbaffico.workers.dev**
+**Phone version: https://skate-mobile.baffico.me**
 
-Straight into solo free skate, no login: https://skate-or-segfault.justinbaffico.workers.dev/?play=free (or `?play=run` for the two-minute run, `?play=luge` for downhill). The same links work on the phone address.
+Straight into solo free skate, no login: https://skate.baffico.me/?play=free (or `?play=run` for the two-minute run, `?play=luge` for downhill). The same links work on the phone address. The older `workers.dev` addresses still work, but each address keeps its own login, settings and best scores.
 
 ![Screenshots](docs/shots.png)
 
@@ -79,8 +79,8 @@ To deploy: `server/deploy.command` first, then `server/deploy-mobile.command`.
 
 1. Double-click `server/deploy.command`. The first run opens Cloudflare in your browser: click **Allow**.
 2. When it asks for `CREW_CODE`, type any phrase you will text to friends.
-3. It prints an address ending in `workers.dev`. Open it, choose **Game of SEGV**, and make your login with the crew code.
-4. Your own domain (it must already be on Cloudflare): in `server/wrangler.toml`, uncomment the `routes` line, put in your address, and run step 1 again.
+3. It prints the addresses it is live on. Open the first one, choose **Game of SEGV**, and make your login with the crew code.
+4. To change the address (the domain must already be on Cloudflare): edit the `routes` line in `server/wrangler.toml` (full) or `server/mobile/wrangler.toml` (phone), then run `server/deploy.command`, then `server/deploy-mobile.command`.
 
 To check it: open `https://YOUR-ADDRESS/api/hello`. It should say `{"segv":1}`.
 
